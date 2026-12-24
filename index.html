@@ -1,1 +1,72 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>MLAI framework sandbox</title></head><body><main><h1>MLAI framework sandbox</h1><p>A website used to verify one-click article preparation.</p></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MLAI framework sandbox</title>
+<style>
+  .blog { max-width: 42rem; overflow-wrap: anywhere; }
+  .blog nav { margin: 1em 0; }
+  .blog p, .blog li { line-height: 1.5; }
+  .blog article + article { border-top: 1px solid #aaa; margin-top: 1.5em; }
+  .blog img { display: block; max-width: 100%; height: auto; }
+  .blog figure { margin: 1.5em 0; }
+  .blog figcaption { margin-top: .5em; font-style: italic; }
+  .blog blockquote { border-left: 3px solid #ccc; margin-left: 0; padding-left: 1em; }
+  .blog pre, .blog table { display: block; overflow-x: auto; }
+  .blog pre { background: #f5f5f5; padding: 1em; }
+  .blog table { border-collapse: collapse; overflow-wrap: normal; }
+  .blog th, .blog td { padding: .5em; border: 1px solid #aaa; text-align: left; }
+  .blog footer { margin-top: 2em; border-top: 1px solid #aaa; }
+  .blog footer img { float: left; margin-right: 1em; border-radius: 50%; }
+</style>
+</head>
+<body>
+<main><h1>MLAI framework sandbox</h1><p>A website used to verify one-click article preparation.</p>
+<nav><a href="?blog">Blog</a></nav>
+</main>
+
+<template id="blog">
+  <nav><a href="./">Home</a></nav>
+  <h1>Blog</h1>
+  <p>No articles have been published yet.</p>
+</template>
+
+<!-- Articles, newest first -->
+
+<script>
+  // Pages publishes just this file, so each view has its own query URL.
+  const slug = new URLSearchParams(location.search).get('blog');
+  if (slug !== null) {
+    const main = document.querySelector('main');
+    main.className = 'blog';
+    main.replaceChildren(document.querySelector('#blog').content);
+    const posts = [...document.querySelectorAll('template[data-slug]')];
+    const post = posts.find(item => item.dataset.slug === slug);
+    if (post) {
+      const nav = main.querySelector('nav');
+      const back = document.createElement('a');
+      back.href = '?blog';
+      back.textContent = 'Blog';
+      nav.append(' / ', back);
+      main.replaceChildren(nav, post.content);
+      document.title = post.dataset.title;
+      document.head.append(...main.querySelectorAll('meta'));
+    } else {
+      document.title = 'Blog – ' + document.title;
+      if (posts.length) main.querySelector('p').remove();
+      for (const item of posts) {
+        const link = document.createElement('a');
+        link.href = '?blog=' + encodeURIComponent(item.dataset.slug);
+        link.textContent = item.content.querySelector('h1').textContent;
+        const heading = document.createElement('h2');
+        heading.append(link);
+        const summary = document.createElement('article');
+        summary.append(heading, item.content.querySelector('.byline'), item.content.querySelector('.description'));
+        main.append(summary);
+      }
+    }
+  }
+</script>
+</body>
+</html>
