@@ -1,1 +1,74 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>MLAI framework sandbox</title></head><body><main><h1>MLAI framework sandbox</h1><p>A website used to verify one-click article preparation.</p></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MLAI framework sandbox</title>
+  <style>
+    .blog { max-width: 42rem; margin: 1.5rem auto; padding: 0 .5rem; overflow-wrap: anywhere; line-height: 1.5; }
+    .blog :is(h1, h2, h3) { line-height: 1.2; }
+    .blog h2 { margin-top: 1.5em; }
+    .blog header, .blog section { border-bottom: 1px solid #ccc; padding-bottom: .5rem; }
+    .blog :is(time, figcaption) { color: #555; }
+    .blog figure { margin: 1.5rem 0; }
+    .blog img { display: block; max-width: 100%; height: auto; }
+    .blog header img { display: inline-block; vertical-align: middle; border-radius: 50%; margin-right: .4rem; }
+    .blog blockquote { margin-inline: 0; padding-left: 1em; border-left: 3px solid #ccc; }
+    .blog pre { overflow: auto; padding: 1em; background: #f5f5f5; }
+    .blog table { border-collapse: collapse; }
+    .blog :is(th, td) { padding: .4em; border: 1px solid #ccc; text-align: left; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>MLAI framework sandbox</h1>
+    <p>A website used to verify one-click article preparation.</p>
+    <nav><a href="?blog">Blog</a></nav>
+  </main>
+
+  <template id="blog">
+    <nav><a href="./">MLAI framework sandbox</a></nav>
+    <h1>Blog</h1>
+    <p>No articles yet.</p>
+  </template>
+
+  <!-- Blog posts -->
+
+  <script>
+    // Pages publishes just index.html. Each query link opens a separate view.
+    const slug = new URLSearchParams(location.search).get('blog');
+    if (slug !== null) {
+      const main = document.querySelector('main');
+      main.className = 'blog';
+      main.replaceChildren(document.querySelector('#blog').content);
+      const posts = Array.from(document.querySelectorAll('template[data-slug]'));
+      const post = posts.find(item => item.dataset.slug === slug);
+      if (post) {
+        const nav = main.querySelector('nav');
+        const back = document.createElement('a');
+        back.href = '?blog';
+        back.textContent = 'Blog';
+        nav.append(' / ', back);
+        document.title = post.dataset.title;
+        document.head.append(...post.content.querySelectorAll('meta'));
+        main.replaceChildren(nav, post.content);
+      } else {
+        document.title = 'Blog | ' + document.title;
+        if (posts.length) main.querySelector('p').remove();
+        posts.sort((a, b) => b.dataset.date.localeCompare(a.dataset.date));
+        for (const item of posts) {
+          const entry = document.createElement('section');
+          const heading = document.createElement('h2');
+          const link = document.createElement('a');
+          link.href = '?blog=' + encodeURIComponent(item.dataset.slug);
+          link.textContent = item.content.querySelector('h1').textContent;
+          heading.append(link);
+          entry.append(heading, item.content.querySelector('time').cloneNode(true),
+            item.content.querySelector('.description').cloneNode(true));
+          main.append(entry);
+        }
+      }
+    }
+  </script>
+</body>
+</html>
